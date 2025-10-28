@@ -8,8 +8,20 @@
     
   <!-- Imagen del Pokemon -->
   <div class="flex justify-center p-4 bg-gray-50">
-    <img [src]="store.pokemonImage()" [alt]="store.pokemonSelected()?.name | capitalize"
-      class="w-32 h-32 object-contain" />
+    
+    @if(imageError()){
+      <div  class="text-red-500 text-sm mt-2 text-center">
+        ❌ No se pudo cargar la imagen del Pokémon.
+      </div>
+    }@else{
+    <img 
+      [src]="store.pokemonImage()" 
+      [alt]="store.pokemonSelected()?.name | capitalize"
+      (error)="this.imageError.set(true)"
+      class="w-36 h-36 object-contain" />
+    }
+    
+
   </div>
 
   <!-- Información -->
@@ -21,17 +33,22 @@
 
     <div class="flex justify-between">
       <span class="font-medium text-gray-700">Tipo:</span>
-      <span class="text-white px-2 py-1 rounded-lg bg-indigo-500">{{ store.pokemonType() | capitalize }}</span>
+      <span class="text-white px-2 py-1 rounded-lg" [class]="cardClass(store.pokemonType())" >{{ store.pokemonType() | capitalize }}</span>
     </div>
 
     <div class="flex justify-between">
       <span class="font-medium text-gray-700">Movimiento principal:</span>
       <span class="text-gray-800">{{ store.pokemonMainMove() | capitalize }}</span>
     </div>
+
+     <div class="flex justify-between">
+      <span class="font-medium text-gray-700">Primer juego:</span>
+      <span class="text-gray-800">{{ store.pokemonFirstGame()| capitalize }}</span>
+    </div>
   </div>
   } @else if (store.isPokemonError()) {
   <div class="p-4 text-center text-red-500">
-    Hubo un error al cargar los datos de {{ pokemonName() | capitalize }}
+    {{store.pokemonErrorMessage()}}
   </div>
   } @else if (store.isPokemonLoading()){
   <div class="flex justify-center p-5">

@@ -1,5 +1,5 @@
 <div class="flex justify-between align-middle gap-20">
-    <div class="max-w-md w-80 mx-auto bg-white shadow-lg rounded-2xl overflow-hidden">
+    <div class="max-w-md w-96 mx-auto bg-white shadow-lg rounded-2xl overflow-hidden">
         <div class="bg-indigo-600 text-white text-center p-3">
             <h2 class="text-lg font-semibold">Lista de Pokemons</h2>
         </div>
@@ -8,7 +8,9 @@
 
         <!-- Selector de items por página -->
         <div class="flex justify-between p-3">
-            <input type="number" placeholder="Buscar página" class="border border-gray-300 rounded-lg px-2 py-1 w-32 text-sm" (keypress)="changePage($event)">
+
+            <input  placeholder="Buscar Pokemon" class="border border-gray-300 rounded-lg px-2 py-1 w-52 text-sm" (keypress)="buscarPokemon($event)">
+
             <select #limitSelect class="border border-gray-300 rounded-lg px-2 py-1 text-sm"
                 (change)="selectLimit(limitSelect.value)" [value]="store.limit()">
                 <option value="5">5</option>
@@ -26,7 +28,7 @@
                 </div>
 
                 <button class="text-sm text-indigo-600 hover:text-indigo-800 font-medium"
-                    (click)="viewPokemon(pokemon)">
+                    (click)="viewPokemon(pokemon.name)">
                     Ver pokemon
                 </button>
             </li>
@@ -42,8 +44,12 @@
                 Anterior
             </button>
 
+
+            
             <span class="text-sm text-gray-600">
-                Página {{ store.currentPage() }} de {{ store.totalPages() }}
+                Página 
+                <input type="number" [value]="store.currentPage() " class="border border-gray-300 rounded-lg px-2 py-1 w-12 text-sm" (keypress)="changePage($event)">
+                 de {{ store.totalPages() }}
             </span>
 
             <button class="px-3 py-1 text-sm rounded-lg border border-gray-300 hover:bg-gray-100 disabled:opacity-50"
@@ -51,25 +57,25 @@
                 Siguiente
             </button>
 
-            
 
-            
+
+
         </div>
         }
 
         @if (!store.getPokemons().length) {
-        <div class="p-4 text-center text-gray-500">
+        <div class="p-4 text-center text-gray-500 min-h-[400px]">
             No se encontraron Pokemons.
         </div>
         }
 
 
         } @else if (store.isListError()){
-        <div class="p-4 text-center text-red-500">
+        <div class="p-4 text-center text-red-500 min-h-[400px]">
             Hubo un error al cargar los Pokemons.
         </div>
         } @else {
-        <div class="flex justify-center p-5">
+        <div class="flex justify-center items-center p-5 min-h-[400px]">
             <svg class="w-16 h-16 animate-spin text-indigo-800" viewBox="0 0 24 24" fill="none"
                 xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -81,10 +87,9 @@
     </div>
 
     @if(store.pokemonSelected() || store.isPokemonLoading() || store.isPokemonError()){
-        <div class="self-center">
-            <pokemon-card
-            [pokemonName]="pokemonSelected()!.name">
-            </pokemon-card>
-        </div>
+    <div class="self-center">
+        <pokemon-card [pokemonName]="pokemonSelected()">
+        </pokemon-card>
+    </div>
     }
 </div>

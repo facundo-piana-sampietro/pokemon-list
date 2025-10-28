@@ -1,7 +1,7 @@
-import { ChangeDetectionStrategy, Component, inject, input, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, effect, signal } from '@angular/core';
 import { CapitalizePipe } from "../../../../pipes/capitalize.pipe";
 import { PokemonListStore } from '../../../../store/pokemon-list-store';
-import { Pokemon } from '../../../../interfaces/pokemon-list.interface';
+import { pokemonTypeClass } from '../../../../utils/types-utils';
 
 @Component({
   selector: 'pokemon-card',
@@ -9,10 +9,23 @@ import { Pokemon } from '../../../../interfaces/pokemon-list.interface';
   templateUrl: './pokemon-card.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PokemonCardComponent{ 
+export class PokemonCardComponent {
+
+  constructor(){
+    //Cuando el pokemon esté cargando, ponemos el mensaje de error en falso.
+    effect(() => {
+      if (this.store.isPokemonLoading()){
+        this.imageError.set(false);
+      }
+    });
+  }
 
   store = inject(PokemonListStore);
-  errorImage = signal(false)
   pokemonName = input<string | undefined>();
+  imageError = signal<boolean>(false);
+
+  cardClass(type: string) {
+    return pokemonTypeClass(type);
+  }
 
 }

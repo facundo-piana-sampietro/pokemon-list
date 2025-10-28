@@ -6,14 +6,19 @@ import { computed, inject } from "@angular/core";
 import { debounceTime, pipe, switchMap, tap } from "rxjs";
 import { tapResponse } from '@ngrx/operators';
 import { PokemonData } from "../interfaces/pokemon-data.interface";
+import { PokemonCache } from "../interfaces/pokemon.cache";
+import { HttpErrorResponse } from "@angular/common/http";
 
 type PokemonListState = {
     pokemonList: PokemonList;
-    pokemonSelected: PokemonData | undefined
     limit: number;
     offset: number;
     loadingListState: 'Loading' | 'Loaded' | 'Error';
+    pokemonCache: PokemonCache[]
+
+    pokemonSelected: PokemonData | undefined
     loadingPokemonState: 'Loading' | 'Loaded' | 'Error';
+    pokemonHttpStatusCode: number
 }
 
 const initialState: PokemonListState = {
@@ -21,11 +26,13 @@ const initialState: PokemonListState = {
         count: 0,
         results: []
     },
-    limit: 10, //--> cantidad de pokemones
+    limit: 5, //--> cantidad de pokemones
     offset: 0, //--> desde que pokemon busco
     loadingListState: 'Loading',
     loadingPokemonState: "Loaded",
-    pokemonSelected: undefined
+    pokemonSelected: undefined,
+    pokemonCache: [],
+    pokemonHttpStatusCode: 0
 };
 
 export const PokemonListStore = signalStore(
@@ -39,10 +46,12 @@ export const PokemonListStore = signalStore(
         isListError: computed(() => state.loadingListState() === 'Error'),
         isPokemonLoaded: computed(() => state.loadingPokemonState() === 'Loaded'),
         isPokemonError: computed(() => state.loadingPokemonState() === 'Error'),
+        pokemonErrorMessage: computed(() => state.pokemonHttpStatusCode() === 404 ? 'El pokemon no existe' : ' Hubo un error al cargar los datos del pokemon '),
         isPokemonLoading: computed(() => state.loadingPokemonState() === 'Loading'),
         pokemonImage: computed(() => state.pokemonSelected()?.sprites.front_default ?? ''),
         pokemonType: computed(() => state.pokemonSelected()?.types[0].type.name ?? "Tipo no encontrado"),
         pokemonMainMove: computed(() => state.pokemonSelected()?.moves[0]?.move.name ?? "Movimiento no encontrado"),
+        pokemonFirstGame: computed(() => state.pokemonSelected()?.game_indices[0].version.name ?? "Primer juego no encontrado"),
 
 
     })),
@@ -55,7 +64,14 @@ export const PokemonListStore = signalStore(
                     return pokemonService.getWithPagination(store.limit(), store.offset()).pipe(
                         tapResponse({
                             next: (pokemonList) => {
-                                patchState(store, { pokemonList, loadingListState: 'Loaded' })
+                                const cache = {
+                                    offset: store.offset(),
+                                    limit: store.limit(),
+                                    pokemonList: pokemonList
+                                } as PokemonCache;
+                                ///... dentro de un array → “mete los elementos” del array original.
+                                // ... dentro de un objeto → “mete las propiedades” del objeto original.
+                                patchState(store, {pokemonList, loadingListState: 'Loaded', pokemonCache: [...store.pokemonCache(), cache,]})
 
                             },
                             error: () => {
@@ -67,7 +83,7 @@ export const PokemonListStore = signalStore(
             )
         ),
         changePage(page: number) {
-            const totalPages = store.totalPages(); 
+            const totalPages = store.totalPages();
             const limit = store.limit();
 
 
@@ -75,12 +91,20 @@ export const PokemonListStore = signalStore(
 
             const newOffset = (validPage - 1) * limit;
             patchState(store, { offset: newOffset });
-            this.loadWithPagination(null)
+            this.verifyCache();
 
         },
-        changeLimit(limit: number){
+        changeLimit(limit: number) {
             patchState(store, { limit, offset: 0 });
-            this.loadWithPagination(null)
+            this.verifyCache();
+        },
+        verifyCache(){
+            const cache = store.pokemonCache().find(c => c.limit === store.limit() && c.offset === store.offset())
+            if (cache){
+                patchState(store, { pokemonList: cache.pokemonList });
+            } else {
+                this.loadWithPagination(null)
+            }
         },
         loadPokemon: rxMethod<string>(
             pipe(
@@ -93,8 +117,8 @@ export const PokemonListStore = signalStore(
                                 patchState(store, { pokemonSelected, loadingPokemonState: 'Loaded' })
 
                             },
-                            error: () => {
-                                patchState(store, { loadingPokemonState: 'Error' })
+                            error: (err: HttpErrorResponse) => {
+                                patchState(store, { loadingPokemonState: 'Error', pokemonHttpStatusCode: err.status })
                             },
                         })
                     )
