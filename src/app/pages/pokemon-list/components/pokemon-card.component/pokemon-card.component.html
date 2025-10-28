@@ -1,0 +1,47 @@
+<div class="max-w-sm w-80 mx-auto bg-white shadow-lg rounded-2xl overflow-hidden ">
+
+  <!-- Cabecera -->
+  <div class="bg-indigo-600 text-white text-center p-3">
+    <h2 class="text-lg font-semibold">{{ pokemonName() | capitalize }}</h2>
+  </div>
+  @if (store.isPokemonLoaded()) {
+    
+  <!-- Imagen del Pokemon -->
+  <div class="flex justify-center p-4 bg-gray-50">
+    <img [src]="store.pokemonImage()" [alt]="store.pokemonSelected()?.name | capitalize"
+      class="w-32 h-32 object-contain" />
+  </div>
+
+  <!-- Información -->
+  <div class="p-4 space-y-2">
+    <div class="flex justify-between">
+      <span class="font-medium text-gray-700">Peso:</span>
+      <span class="text-gray-800">{{ store.pokemonSelected()?.weight }} kg</span>
+    </div>
+
+    <div class="flex justify-between">
+      <span class="font-medium text-gray-700">Tipo:</span>
+      <span class="text-white px-2 py-1 rounded-lg bg-indigo-500">{{ store.pokemonType() | capitalize }}</span>
+    </div>
+
+    <div class="flex justify-between">
+      <span class="font-medium text-gray-700">Movimiento principal:</span>
+      <span class="text-gray-800">{{ store.pokemonMainMove() | capitalize }}</span>
+    </div>
+  </div>
+  } @else if (store.isPokemonError()) {
+  <div class="p-4 text-center text-red-500">
+    Hubo un error al cargar los datos de {{ pokemonName() | capitalize }}
+  </div>
+  } @else if (store.isPokemonLoading()){
+  <div class="flex justify-center p-5">
+    <svg class="w-16 h-16 animate-spin text-indigo-800" viewBox="0 0 24 24" fill="none"
+      xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+    </svg>
+  </div>
+  }
+
+
+  </div>
