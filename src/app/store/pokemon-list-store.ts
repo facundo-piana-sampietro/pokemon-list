@@ -18,7 +18,7 @@ type PokemonListState = {
 
     pokemonSelected: PokemonData | undefined
     loadingPokemonState: 'Loading' | 'Loaded' | 'Error';
-    pokemonHttpStatusCode: number
+    pokemonErrorMessage: string;
 }
 
 const initialState: PokemonListState = {
@@ -32,7 +32,7 @@ const initialState: PokemonListState = {
     loadingPokemonState: "Loaded",
     pokemonSelected: undefined,
     pokemonCache: [],
-    pokemonHttpStatusCode: 0
+    pokemonErrorMessage: ''
 };
 
 export const PokemonListStore = signalStore(
@@ -46,12 +46,11 @@ export const PokemonListStore = signalStore(
         isListError: computed(() => state.loadingListState() === 'Error'),
         isPokemonLoaded: computed(() => state.loadingPokemonState() === 'Loaded'),
         isPokemonError: computed(() => state.loadingPokemonState() === 'Error'),
-        pokemonErrorMessage: computed(() => state.pokemonHttpStatusCode() === 404 ? 'El pokemon no existe' : ' Hubo un error al cargar los datos del pokemon '),
         isPokemonLoading: computed(() => state.loadingPokemonState() === 'Loading'),
         pokemonImage: computed(() => state.pokemonSelected()?.sprites.front_default ?? ''),
         pokemonType: computed(() => state.pokemonSelected()?.types[0].type.name ?? "Tipo no encontrado"),
         pokemonMainMove: computed(() => state.pokemonSelected()?.moves[0]?.move.name ?? "Movimiento no encontrado"),
-        pokemonFirstGame: computed(() => state.pokemonSelected()?.game_indices[0].version.name ?? "Primer juego no encontrado"),
+        pokemonFirstGame: computed(() => state.pokemonSelected()?.game_indices[0]?.version.name ?? "Primer juego no encontrado"),
 
 
     })),
@@ -118,7 +117,11 @@ export const PokemonListStore = signalStore(
 
                             },
                             error: (err: HttpErrorResponse) => {
-                                patchState(store, { loadingPokemonState: 'Error', pokemonHttpStatusCode: err.status })
+                                if (err.status == 404){
+                                  patchState(store, { loadingPokemonState: 'Error', pokemonErrorMessage: 'El pokemon no existe' })
+                                } else {
+                                  patchState(store, { loadingPokemonState: 'Error', pokemonErrorMessage: 'Hubo un error al cargar los datos del pokemon' })
+                                }
                             },
                         })
                     )

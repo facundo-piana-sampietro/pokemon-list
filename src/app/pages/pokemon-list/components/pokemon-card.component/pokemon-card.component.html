@@ -1,30 +1,26 @@
 <div class="max-w-sm w-80 mx-auto bg-white shadow-lg rounded-2xl overflow-hidden ">
 
-  <!-- Cabecera -->
   <div class="bg-indigo-600 text-white text-center p-3">
     <h2 class="text-lg font-semibold">{{ pokemonName() | capitalize }}</h2>
   </div>
   @if (store.isPokemonLoaded()) {
-    
-  <!-- Imagen del Pokemon -->
+
   <div class="flex justify-center p-4 bg-gray-50">
-    
+
     @if(imageError()){
       <div  class="text-red-500 text-sm mt-2 text-center">
         ❌ No se pudo cargar la imagen del Pokémon.
       </div>
     }@else{
-    <img 
-      [src]="store.pokemonImage()" 
+    <img
+      [src]="store.pokemonImage()"
       [alt]="store.pokemonSelected()?.name | capitalize"
       (error)="this.imageError.set(true)"
       class="w-36 h-36 object-contain" />
     }
-    
+
 
   </div>
-
-  <!-- Información -->
   <div class="p-4 space-y-2">
     <div class="flex justify-between">
       <span class="font-medium text-gray-700">Peso:</span>
